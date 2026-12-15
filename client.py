@@ -25,6 +25,9 @@ def draw_paint_select(con):
     con.send(b"\x1b[18t")
 
 def listen(con):
+    pressed_dict = {"RED": False}
+    r = 0
+    c = 0
     draw_paint_select(con)
     while True:
         data = con.recv(1024)
@@ -36,6 +39,8 @@ def listen(con):
             rows = arg[1]
             columns = arg[2].replace("t'", "")
             if (int(rows)) >= 5:
+                r = int(rows)
+                c = int(columns)
                 con.send(f"\x1b[38;2;255;255;255m" .encode("utf-8"))
                 for i in range(int(rows)-2):
                     con.send(f"\x1b[{i};1H{"█" * (int(columns))}" .encode("utf-8"))
@@ -46,10 +51,31 @@ def listen(con):
                 con.send(f"\x1b[{int(rows)-3};1H{"█" * (int(columns))}" .encode("utf-8"))
 
                 #Colour Pallete
+
+                #RED
                 con.send(f"\x1b[38;2;255;0;0m" .encode("utf-8"))
                 con.send(f"\x1b[{int(rows)-2};2H{"█" * 2}" .encode("utf-8"))
+
+                #GREEN
+                con.send(f"\x1b[38;2;0;255;0m" .encode("utf-8"))
+                con.send(f"\x1b[{int(rows)-2};4H{"█" * 2}" .encode("utf-8"))
             
             print(f"Rows {arg[1]} | Columns {arg[2]}")
+        elif arg[0].replace("<", "") == "0":
+            if pressed_dict["RED"] == True:
+                continue
+            rows = arg[1]
+            columns = arg[2].strip("Mm'")
+            if (2 <= int(rows) <= 3 and int(columns) == 33):
+                # if "m" in arg[2]:
+                #     con.send(f"\x1b[38;2;255;0;0m" .encode("utf-8"))
+                #     con.send(f"\x1b[{int(r)-2};2H{"█" * 2}" .encode("utf-8"))
+                #     continue
+                con.send(f"\x1b[38;2;255;0;0m" .encode("utf-8"))
+                con.send(f"\x1b[{int(r)-2};2H{"■" * 2}" .encode("utf-8"))
+            if (4 <= int(rows) <= 5 and int(columns) == 33):
+                con.send(f"\x1b[38;2;0;255;0m" .encode("utf-8"))
+                con.send(f"\x1b[{int(r)-2};4H{"■" * 2}" .encode("utf-8"))
         print(data)
 
 while True:
