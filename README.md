@@ -1,3 +1,9 @@
+
+
+https://github.com/user-attachments/assets/c486641f-7a7b-4465-969b-8edd4bbda957
+
+
+
 # Paint Telnet
 This is just like paint.net except in PUTTY, it is very much possible to make this in your local terminal or any terminal that supports xterm mouse tracking and escape codes
 
