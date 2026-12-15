@@ -61,6 +61,10 @@ def listen(con):
                     #GREEN
                     con.send(f"\x1b[38;2;0;255;0m" .encode("utf-8"))
                     con.send(f"\x1b[{int(rows)-2};4H{"█" * 2}" .encode("utf-8"))
+
+                    #CLEAR
+                    con.send(f"\x1b[38;2;255;255;255m".encode("utf-8"))
+                    con.send(f"\x1b[{int(rows)-2};{int(columns)-7}H{"CLEAR"}".encode("utf-8"))
                 
                 print(f"Rows {arg[1]} | Columns {arg[2]}")
             elif arg[0].replace("<", "") == "0":
@@ -86,15 +90,24 @@ def listen(con):
 
                     con.send(f"\x1b[38;2;255;0;0m" .encode("utf-8"))
                     con.send(f"\x1b[{int(r)-2};2H{"█" * 2}" .encode("utf-8"))
+                if(93 <= int(rows) <= 97 and int(columns) == 33):
+                    con.send(f"\x1b[38;2;255;255;255m" .encode("utf-8"))
+                    for i in range(int(r)-3):
+                        con.sendall(f"\x1b[{i};1H{"█" * (int(c))}" .encode("utf-8"))
             elif arg[0].replace("<", "") == "32":
                 print(arg[1])
                 print(arg[2].strip("Mm'"))
+                row = arg[2].strip("Mm'")
+                if int(row) >= 32:
+                    continue
                 RED = pressed_dict["RED"]
                 GREEN = pressed_dict["GREEN"]
+
+                
                 if RED:
-                    con.sendall(f"\x1b[38;2;255;0;0m\x1b[{arg[2].strip("Mm'")};{arg[1]}H{"▪"}" .encode("utf-8"))
+                    con.sendall(f"\x1b[38;2;255;0;0m\x1b[{arg[2].strip("Mm'")};{arg[1]}H{"█"}" .encode("utf-8"))
                 if GREEN:
-                    con.sendall(f"\x1b[38;2;0;255;0m\x1b[{arg[2].strip("Mm'")};{arg[1]}H{"▪"}" .encode("utf-8"))
+                    con.sendall(f"\x1b[38;2;0;255;0m\x1b[{arg[2].strip("Mm'")};{arg[1]}H{"█"}" .encode("utf-8"))
         print(data)
 
 while True:
