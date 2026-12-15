@@ -34,65 +34,67 @@ def listen(con):
         decode = repr(clean(data)).replace("'\\x1b[", "")
         if not data:
             break
-        arg = decode.split(";")
-        if arg[0] == "8":
-            rows = arg[1]
-            columns = arg[2].replace("t'", "")
-            if (int(rows)) >= 5:
-                r = int(rows)
-                c = int(columns)
-                con.send(f"\x1b[38;2;255;255;255m" .encode("utf-8"))
-                for i in range(int(rows)-2):
-                    con.send(f"\x1b[{i};1H{"█" * (int(columns))}" .encode("utf-8"))
-                con.send(f"\x1b[38;2;0;0;0m" .encode("utf-8"))
-                con.send(f"\x1b[{rows};1H{"█" * (int(columns))}" .encode("utf-8"))
-                con.send(f"\x1b[{int(rows)-1};1H{"█" * (int(columns))}" .encode("utf-8"))
-                con.send(f"\x1b[{int(rows)-2};1H{"█" * (int(columns))}" .encode("utf-8"))
-                con.send(f"\x1b[{int(rows)-3};1H{"█" * (int(columns))}" .encode("utf-8"))
+        for part in clean(data).split("\x1b[")[1:]:
+            decode = repr(part)[1:]
+            arg = decode.split(";")
+            if arg[0] == "8":
+                rows = arg[1]
+                columns = arg[2].replace("t'", "")
+                if (int(rows)) >= 5:
+                    r = int(rows)
+                    c = int(columns)
+                    con.send(f"\x1b[38;2;255;255;255m" .encode("utf-8"))
+                    for i in range(int(rows)-2):
+                        con.send(f"\x1b[{i};1H{"█" * (int(columns))}" .encode("utf-8"))
+                    con.send(f"\x1b[38;2;0;0;0m" .encode("utf-8"))
+                    con.send(f"\x1b[{rows};1H{"█" * (int(columns))}" .encode("utf-8"))
+                    con.send(f"\x1b[{int(rows)-1};1H{"█" * (int(columns))}" .encode("utf-8"))
+                    con.send(f"\x1b[{int(rows)-2};1H{"█" * (int(columns))}" .encode("utf-8"))
+                    con.send(f"\x1b[{int(rows)-3};1H{"█" * (int(columns))}" .encode("utf-8"))
 
-                #Colour Pallete
+                    #Colour Pallete
 
-                #RED
-                con.send(f"\x1b[38;2;255;0;0m" .encode("utf-8"))
-                con.send(f"\x1b[{int(rows)-2};2H{"█" * 2}" .encode("utf-8"))
+                    #RED
+                    con.send(f"\x1b[38;2;255;0;0m" .encode("utf-8"))
+                    con.send(f"\x1b[{int(rows)-2};2H{"█" * 2}" .encode("utf-8"))
 
-                #GREEN
-                con.send(f"\x1b[38;2;0;255;0m" .encode("utf-8"))
-                con.send(f"\x1b[{int(rows)-2};4H{"█" * 2}" .encode("utf-8"))
-            
-            print(f"Rows {arg[1]} | Columns {arg[2]}")
-        elif arg[0].replace("<", "") == "0":
-            rows = arg[1]
-            columns = arg[2].strip("Mm'")
-            if (2 <= int(rows) <= 3 and int(columns) == 33):
-                pressed_dict["RED"] = True
-                pressed_dict["GREEN"] = False
-                # if "m" in arg[2]:
-                #     con.send(f"\x1b[38;2;255;0;0m" .encode("utf-8"))
-                #     con.send(f"\x1b[{int(r)-2};2H{"█" * 2}" .encode("utf-8"))
-                #     continue
-                con.send(f"\x1b[38;2;255;0;0m" .encode("utf-8"))
-                con.send(f"\x1b[{int(r)-2};2H{"■" * 2}" .encode("utf-8"))
+                    #GREEN
+                    con.send(f"\x1b[38;2;0;255;0m" .encode("utf-8"))
+                    con.send(f"\x1b[{int(rows)-2};4H{"█" * 2}" .encode("utf-8"))
+                
+                print(f"Rows {arg[1]} | Columns {arg[2]}")
+            elif arg[0].replace("<", "") == "0":
+                rows = arg[1]
+                columns = arg[2].strip("Mm'")
+                if (2 <= int(rows) <= 3 and int(columns) == 33):
+                    pressed_dict["RED"] = True
+                    pressed_dict["GREEN"] = False
+                    # if "m" in arg[2]:
+                    #     con.send(f"\x1b[38;2;255;0;0m" .encode("utf-8"))
+                    #     con.send(f"\x1b[{int(r)-2};2H{"█" * 2}" .encode("utf-8"))
+                    #     continue
+                    con.send(f"\x1b[38;2;255;0;0m" .encode("utf-8"))
+                    con.send(f"\x1b[{int(r)-2};2H{"■" * 2}" .encode("utf-8"))
 
-                con.send(f"\x1b[38;2;0;255;0m" .encode("utf-8"))
-                con.send(f"\x1b[{int(r)-2};4H{"█" * 2}" .encode("utf-8"))
-            if (4 <= int(rows) <= 5 and int(columns) == 33):
-                pressed_dict["GREEN"] = True
-                pressed_dict["RED"] = False
-                con.send(f"\x1b[38;2;0;255;0m" .encode("utf-8"))
-                con.send(f"\x1b[{int(r)-2};4H{"■" * 2}" .encode("utf-8"))
+                    con.send(f"\x1b[38;2;0;255;0m" .encode("utf-8"))
+                    con.send(f"\x1b[{int(r)-2};4H{"█" * 2}" .encode("utf-8"))
+                if (4 <= int(rows) <= 5 and int(columns) == 33):
+                    pressed_dict["GREEN"] = True
+                    pressed_dict["RED"] = False
+                    con.send(f"\x1b[38;2;0;255;0m" .encode("utf-8"))
+                    con.send(f"\x1b[{int(r)-2};4H{"■" * 2}" .encode("utf-8"))
 
-                con.send(f"\x1b[38;2;255;0;0m" .encode("utf-8"))
-                con.send(f"\x1b[{int(r)-2};2H{"█" * 2}" .encode("utf-8"))
-        elif arg[0].replace("<", "") == "32":
-            print(arg[1])
-            print(arg[2].strip("Mm'"))
-            RED = pressed_dict["RED"]
-            GREEN = pressed_dict["GREEN"]
-            if RED:
-                con.sendall(f"\x1b[38;2;255;0;0m\x1b[{arg[2].strip("Mm'")};{arg[1]}H{"▀"}" .encode("utf-8"))
-            if GREEN:
-                con.sendall(f"\x1b[38;2;0;255;0m\x1b[{arg[2].strip("Mm'")};{arg[1]}H{"▀"}" .encode("utf-8"))
+                    con.send(f"\x1b[38;2;255;0;0m" .encode("utf-8"))
+                    con.send(f"\x1b[{int(r)-2};2H{"█" * 2}" .encode("utf-8"))
+            elif arg[0].replace("<", "") == "32":
+                print(arg[1])
+                print(arg[2].strip("Mm'"))
+                RED = pressed_dict["RED"]
+                GREEN = pressed_dict["GREEN"]
+                if RED:
+                    con.sendall(f"\x1b[38;2;255;0;0m\x1b[{arg[2].strip("Mm'")};{arg[1]}H{"▪"}" .encode("utf-8"))
+                if GREEN:
+                    con.sendall(f"\x1b[38;2;0;255;0m\x1b[{arg[2].strip("Mm'")};{arg[1]}H{"▪"}" .encode("utf-8"))
         print(data)
 
 while True:
